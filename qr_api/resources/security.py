@@ -11,7 +11,7 @@ import time
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from fastapi.security import (
     HTTPAuthorizationCredentials,
     HTTPBearer,
@@ -19,6 +19,7 @@ from fastapi.security import (
 )
 from jose import JWTError, jwt
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+from errors import ApiError
 
 logger = logging.getLogger(__name__)
 
@@ -78,10 +79,7 @@ async def require_valid_token(
     The audience is checked separately by require_app_scope.
     """
     if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing bearer token",
-        )
+        raise ApiError(401, "TOKEN_MISSING", "Missing bearer token", "user")
 
     try:
         payload = jwt.decode(
@@ -92,16 +90,11 @@ async def require_valid_token(
             options={"verify_aud": False},
         )
     except JWTError as exc:
-        logger.warning("JWT validation failed: %s", exc)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token",
-        ) from exc
+        raise ApiError(401, "TOKEN_INVALID", "Invalid token", "user",
+                       log=f"JWT validation failed: {exc}") from exc
     except httpx.HTTPError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Could not fetch JWKS: {exc}",
-        ) from exc
+        raise ApiError(503, "JWKS_UNAVAILABLE", "Could not verify the token: Keycloak keys unavailable",
+                       log=f"Could not fetch JWKS from {OIDC_JWKS_URL}: {exc}") from exc
 
     return payload
 
@@ -115,11 +108,8 @@ async def require_app_scope(
     audiences = aud if isinstance(aud, list) else [aud] if aud else []
 
     if OIDC_CLIENT_ID not in audiences:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Token missing required audience: {OIDC_CLIENT_ID}",
-        )
-
+        raise ApiError(403, "TOKEN_AUDIENCE", f"Token missing required audience: {OIDC_CLIENT_ID}", "user",
+                        context={"requiredAudience": OIDC_CLIENT_ID, "tokenAudience": audiences})
     return token_payload
 
 
