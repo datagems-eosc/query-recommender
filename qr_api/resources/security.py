@@ -19,7 +19,7 @@ from fastapi.security import (
 )
 from jose import JWTError, jwt
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
-from errors import ApiError
+from .errors import ApiError
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +30,16 @@ OIDC_ISSUER_URL: str = os.getenv(
 OIDC_JWKS_URL: str = os.getenv(
     "OIDC_JWKS_URL", f"{OIDC_ISSUER_URL}/protocol/openid-connect/certs"
 )
+
+# A token is accepted if its audience contains any of these
+OIDC_ALLOWED_AUDIENCES: list[str] = [
+    a.strip() for a in os.getenv("OIDC_ALLOWED_AUDIENCES", OIDC_CLIENT_ID).split(",") if a.strip()
+]
+# Realm roles allowed to call this API
+ALLOWED_ROLES: set[str] = {
+    r.strip() for r in os.getenv("OIDC_ALLOWED_ROLES", "dg_user,dg_admin,dg_system").split(",") if r.strip()
+}
+
 
 HTTP_TIMEOUT_SECONDS = 10.0
 JWKS_CACHE_TTL_SECONDS = int(os.getenv("JWKS_CACHE_TTL_SECONDS", "300"))
@@ -102,14 +112,20 @@ async def require_valid_token(
 async def require_app_scope(
     token_payload: dict[str, Any] = Depends(require_valid_token),
 ) -> dict[str, Any]:
-    """FastAPI dependency: on top of require_valid_token, checks that OIDC_CLIENT_ID
-    is in the token's audience (`aud` can be a string or a list). Raises 403 otherwise."""
+    """FastAPI dependency: on top of require_valid_token, checks that one of OIDC_ALLOWED_AUDIENCES
+    is in the token's audience (`aud` can be a string or a list) and that the token has one of
+    ALLOWED_ROLES in realm_access.roles. Raises TOKEN_AUDIENCE or ROLE_MISSING (403)."""
     aud = token_payload.get("aud", [])
     audiences = aud if isinstance(aud, list) else [aud] if aud else []
+    if not set(OIDC_ALLOWED_AUDIENCES) & set(audiences):
+        raise ApiError(403, "TOKEN_AUDIENCE",
+                       f"Token missing required audience: one of {', '.join(OIDC_ALLOWED_AUDIENCES)}", "user",
+                       context={"requiredAudience": OIDC_ALLOWED_AUDIENCES, "tokenAudience": audiences})
 
-    if OIDC_CLIENT_ID not in audiences:
-        raise ApiError(403, "TOKEN_AUDIENCE", f"Token missing required audience: {OIDC_CLIENT_ID}", "user",
-                        context={"requiredAudience": OIDC_CLIENT_ID, "tokenAudience": audiences})
+    roles = (token_payload.get("realm_access") or {}).get("roles", [])
+    if not ALLOWED_ROLES & set(roles):
+        raise ApiError(403, "ROLE_MISSING", "The token has no role allowed to use this API", "user",
+                       context={"allowedRoles": sorted(ALLOWED_ROLES)})
     return token_payload
 
 
