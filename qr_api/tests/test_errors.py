@@ -39,9 +39,6 @@ def test_validation_error(client):
     assert body["detail"][0]["loc"] == ["body", "current_query"]  # legacy FastAPI shape kept
 
 
-def test_invalid_context(client):
-    check(client.post(URL, json={**BODY, "context": "user1"}), 422, "INVALID_CONTEXT", "user")
-
 
 def test_llm_failed(client, monkeypatch):
     monkeypatch.setattr(endpoints, "generate_next_queries", lambda *a, **k: None)

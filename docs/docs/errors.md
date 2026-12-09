@@ -27,7 +27,6 @@ Every 4XX/5XX answer of the Query Recommender API has the common DataGEMS error 
 | `TOKEN_AUDIENCE` | 403 | user | `query-recommender` is not in the token's audience; `context` has the required and the token's audiences | Request a token with this API's audience |
 | `JWKS_UNAVAILABLE` | 503 | system | Keycloak's public keys could not be fetched | Retry later |
 | `VALIDATION_ERROR` | 422 | user | The body does not match the schema; `context.errors` lists `{field, message}` | Fix the request |
-| `INVALID_CONTEXT` | 422 | user | `context` is not a JSON object or null | Send `context` as an object (e.g. `{"user_id": "…"}`) |
 | `LLM_FAILED` | 502 | system | The LLM could not be reached or replied with invalid output | Retry later |
 | `INTERNAL_ERROR` | 500 | system | Unexpected error (details only in the logs) | Report it with the `correlationId` |
 | `HTTP_<status>` | any | system | Raised by the framework, e.g. `HTTP_404` for an unknown route, `HTTP_405` for a wrong method | Check URL and method |
