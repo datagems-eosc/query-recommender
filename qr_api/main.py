@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from qr_api.resources.endpoints import router
 from qr_api.resources.security import router as security_router
+from qr_api.resources.errors import register_error_handlers
 import uvicorn
 
 
@@ -26,6 +27,9 @@ app = FastAPI(
     redoc_url="/api/v1/redoc",
     root_path=os.getenv("ROOT_PATH", ""),
 )
+
+# for the comon error format
+register_error_handlers(app)
 
 app.include_router(router, prefix="/api/v1")
 app.include_router(security_router, prefix="/api/v1")
