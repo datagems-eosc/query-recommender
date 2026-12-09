@@ -1,5 +1,6 @@
 from typing import Any
-from fastapi import APIRouter, Depends, ApiError
+from fastapi import APIRouter, Depends
+from qr_api.resources.errors import ApiError
 from qr_api.resources import security
 from qr_api.resources.data_models import QueryRequest, QueryResponse
 from qr_api.resources.LLM_tools import generate_next_queries
