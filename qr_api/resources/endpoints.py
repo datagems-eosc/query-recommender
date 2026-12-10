@@ -16,8 +16,8 @@ logger = logging.getLogger(__name__)
              summary="Get next query suggestions based on the current query and the user's profile")
 def recommend_next_queries(
     request: QueryRequest,
-    token: str = Depends(security.oauth2_scheme),
     token_payload: dict[str, Any] = Depends(security.require_app_scope),
+    token: str = Depends(security.oauth2_scheme),
 ):
     context = request.context if isinstance(request.context, dict) else {}
     # The sub is the ID the DMM logs the queries under, and the one UP accepts for creating new users
