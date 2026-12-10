@@ -21,4 +21,9 @@ COPY qr_api /app/qr_api
 # Sync the project (without the dev group, e.g. Streamlit)
 RUN uv sync --frozen --no-dev
 
+# Release tag and commit, set by the CI build and reported by GET /health
+ARG APP_VERSION=dev
+ARG APP_COMMIT=unknown
+ENV APP_VERSION=$APP_VERSION APP_COMMIT=$APP_COMMIT
+
 CMD ["uv", "run", "--frozen", "--no-dev", "uvicorn", "qr_api.main:app", "--host", "0.0.0.0", "--port", "5000"]
