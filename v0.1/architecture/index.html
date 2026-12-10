@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1130,12 +1130,12 @@
 <h2 id="request-flow">Request flow<a class="headerlink" href="#request-flow" title="Permanent link">&para;</a></h2>
 <p>A call to <code>POST /api/v1/recommend-next-queries</code> goes through the following steps:</p>
 <ol>
-<li><strong>Authentication.</strong> The bearer token is verified (signature, issuer, expiry) against the AAI public keys, then its audience is checked for the service's client id. Failures stop the request with 401, 403 or 503 as described in <a href="../error-codes/">Status &amp; Error Codes</a>.</li>
-<li><strong>User keywords.</strong> If the request <code>context</code> contains a <code>user_id</code>, the service calls <code>GET {USER_PROFILER_API_URL}/user/{user_id}/profile</code>, forwarding the caller's token, and takes the <code>keywords</code> of the profile. The User Profiler returns keywords strongest (most recently seen) first, and only the top 15 are kept. This step never fails the request: if there is no <code>user_id</code>, the user is unknown (404), the token is rejected (401/403), or the profiler is unreachable, the recommendation is generated with no keywords.</li>
-<li><strong>Model selection.</strong> The service lists the models available at the LLM endpoint (<code>/api/models</code>, on the same host as the chat endpoint) and uses the preferred model (<code>llama-3.3</code>) if it is there, otherwise the first model listed. If the list cannot be retrieved, it tries the preferred model name as is.</li>
+<li><strong>Authentication.</strong> The bearer token is verified (signature, issuer, expiry) against the AAI public keys, then its audience and its DataGEMS realm roles are checked. Failures stop the request with 401, 403 or 503 as described in <a href="../error-codes/">Status &amp; Error Codes</a>.</li>
+<li><strong>User keywords.</strong> The user is the token's subject (<em>sub</em> claim); <code>context.user_id</code> is used only for a token without a subject. The service first notifies the User Profiler of the query (<code>POST {USER_PROFILER_API_URL}/user/{user_id}/queries</code>), which refreshes the user's keywords in the background, for the next queries, and creates the user if needed. It then calls <code>GET {USER_PROFILER_API_URL}/user/{user_id}/profile</code> and takes the <code>keywords</code> of the profile. Both calls forward the caller's token. The User Profiler returns keywords strongest (most recently seen) first, and only the top 15 are kept. This step never fails the request: if the user is unknown (404), the token is rejected (401/403), or the profiler is unreachable, the recommendation is generated with no keywords.</li>
+<li><strong>Model selection.</strong> The service lists the models available at the LLM endpoint (<code>/api/models</code>, on the same host as the chat endpoint) and uses the preferred model (<code>glm-5.3-flash</code>) if it is there, otherwise the first model listed. If the list cannot be retrieved, it tries the preferred model name as is.</li>
 <li><strong>Generation.</strong> The LLM receives a system prompt asking for 3 short next search queries, close to the current one but not repeating it, favouring the most relevant keywords, plus a user message with the current query and the keywords. The reply is requested as JSON of the form <code>{"queries": [...]}</code>, constrained with a JSON schema <code>response_format</code>. If the LLM endpoint rejects <code>response_format</code> with a 400, the call is retried once relying on the prompt alone.</li>
 <li><strong>Validation and clean-up.</strong> The reply is parsed (tolerating markdown fences or extra text around the JSON object) and validated against the expected shape. Queries are trimmed, and empty ones, duplicates and repeats of the current query (case-insensitive) are dropped. At most 3 are returned.</li>
-<li><strong>Response.</strong> The service answers <code>200 OK</code> with <code>{"next_queries": [...]}</code>. If the LLM could not be reached, or its reply was not valid, it answers <code>502 Bad Gateway</code> instead.</li>
+<li><strong>Response.</strong> The service answers <code>200 OK</code> with <code>{"next_queries": [...]}</code>. If the LLM could not be reached, or its reply was not valid, it answers <code>502 Bad Gateway</code> (<code>LLM_FAILED</code>) instead.</li>
 </ol>
 <p>The caller's token is only ever forwarded to the User Profiler. The LLM endpoint is called with the service's own LLM token.</p>
 <h2 id="code-layout">Code layout<a class="headerlink" href="#code-layout" title="Permanent link">&para;</a></h2>
@@ -1239,7 +1239,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1159,22 +1159,23 @@
 <p>The <code>recommend-next-queries</code> and <code>authtest</code> endpoints require authentication using Bearer tokens in the form of JWTs (JSON Web Tokens). Clients must include a valid token in the Authorization header of each HTTP request, using the following format:</p>
 <div class="highlight"><pre><span></span><code>Authorization: Bearer &lt;token&gt;
 </code></pre></div>
-<p>The Api root (<code>GET /api/v1</code>) and the OpenAPI documentation endpoints are public.</p>
+<p>The health check (<code>GET /health</code>), the Api root (<code>GET /api/v1</code>) and the OpenAPI documentation endpoints are public.</p>
 <p>The service only accepts JWTs issued by the trusted identity provider, the <a href="https://github.com/datagems-eosc/dg-aai">DataGEMS AAI service</a>. When a token is received, the service:</p>
 <ol>
 <li>verifies the token signature with the public keys (JWKS) published by the issuer. Only <code>RS256</code> signatures are accepted</li>
 <li>checks that the issuer <em>iss</em> claim matches the configured DataGEMS AAI realm</li>
 <li>checks the expiration <em>exp</em> claim, to confirm the token is still valid</li>
-<li>checks that the audience <em>aud</em> claim contains the client id of this service (<code>query-recommender</code> by default). <em>aud</em> can be either a single string or a list</li>
+<li>checks that the audience <em>aud</em> claim contains at least one of the allowed audiences (by default only the client id of this service, <code>query-recommender</code>). <em>aud</em> can be either a single string or a list</li>
+<li>checks that the token carries at least one of the allowed DataGEMS realm roles (<em>realm_access.roles</em> claim): by default <code>dg_user</code>, <code>dg_admin</code> or <code>dg_system</code></li>
 </ol>
-<p>Only if all these checks pass will the request be processed. A missing or invalid token results in <code>401 Unauthorized</code>, while a valid token that was not issued for this service results in <code>403 Forbidden</code>. If the public keys cannot be fetched from the issuer, the service answers <code>503 Service Unavailable</code>. See <a href="../error-codes/">Status &amp; Error Codes</a> for the response bodies.</p>
+<p>Only if all these checks pass will the request be processed. A missing or invalid token results in <code>401 Unauthorized</code> (<code>TOKEN_MISSING</code>, <code>TOKEN_INVALID</code>). A valid token that was not issued for this service results in <code>403 Forbidden</code> (<code>TOKEN_AUDIENCE</code>), and so does a token without any allowed role (<code>ROLE_MISSING</code>). If the public keys cannot be fetched from the issuer, the service answers <code>503 Service Unavailable</code> (<code>JWKS_UNAVAILABLE</code>). See <a href="../error-codes/">Status &amp; Error Codes</a> for the response bodies.</p>
 <p>The public keys are cached in memory for 5 minutes by default, so a key rotation at the issuer can take up to that long to be picked up.</p>
 <p>You can check that a token is accepted by calling the <code>POST /api/v1/authtest</code> endpoint, described in the <a href="../api-overview/">Api Overview</a>.</p>
 <p>The location of the configuration governing this behaviour is described in the relevant <a href="../configuration/">Configuration</a> section.</p>
 <h2 id="authorization">Authorization<a class="headerlink" href="#authorization" title="Permanent link">&para;</a></h2>
-<p>There are no per-user permissions within the service. Any caller presenting a valid token with the right audience can request recommendations, for any <code>user_id</code>.</p>
+<p>Any caller with an accepted token and one of the allowed DataGEMS roles can request recommendations. The recommendations are personalised for the token's own user: the user id is taken from the token's subject (<em>sub</em> claim). The <code>context.user_id</code> of the request is only used for a token without a subject. In any case, the User Profiler applies its own permissions to the forwarded token: only the user themselves or an administrator can read a profile, so a caller cannot read another user's profile through this service.</p>
 <h2 id="calls-to-other-services">Calls to other services<a class="headerlink" href="#calls-to-other-services" title="Permanent link">&para;</a></h2>
-<p>To personalise the recommendations, the service calls the User Profiler on behalf of the caller. It does so by forwarding the caller's access token as is, in the Authorization header. There is no token exchange: for personalisation to work, the token must also be accepted by the User Profiler, which means its audience must include the User Profiler client id as well. If the User Profiler rejects the token, the service logs the rejection and falls back to recommendations without keywords, so a misconfigured audience shows up as less personal suggestions rather than as an error.</p>
+<p>To personalise the recommendations, the service calls the User Profiler on behalf of the caller. It does so by forwarding the caller's access token as is, in the Authorization header. There is no token exchange: for personalisation to work, the token must also be accepted by the User Profiler, which means its audience must include the User Profiler client id as well. If the User Profiler rejects the token (for example for its audience or its roles), the service logs the rejection and falls back to recommendations without keywords, so a misconfigured token shows up as less personal suggestions rather than as an error.</p>
 <p>The caller's token is never sent to the LLM endpoint. The LLM endpoint is called with a dedicated service token.</p>
 <h2 id="tls-towards-the-llm-endpoint">TLS towards the LLM endpoint<a class="headerlink" href="#tls-towards-the-llm-endpoint" title="Permanent link">&para;</a></h2>
 <p>The service verifies the TLS certificate of the LLM endpoint against the system certificate authorities by default. This can be pointed to a specific CA bundle or certificate, or, for development against an endpoint with a self-signed certificate, disabled. Disabling verification prints a warning at startup. See <a href="../configuration/">Configuration</a>.</p>
@@ -1269,7 +1270,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

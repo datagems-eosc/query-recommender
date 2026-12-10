@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -857,6 +857,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#demo-application" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1075,6 +1086,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#demo-application" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1198,23 +1220,28 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
 </code></pre></div>
 <p>The Api is then available at <code>http://localhost:5000/api/v1</code>, with the Swagger UI at <code>http://localhost:5000/api/v1/swagger</code>. See <a href="../configuration/">Configuration</a> for all the settings, including how to point the service to a User Profiler.</p>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<p>Sample request payloads are available in the code repository, under <a href="https://github.com/datagems-eosc/query-recommender/tree/main/qr_api/tests">qr_api/tests</a>. They cover a request for a known user, a request without context and a request for an unknown user. To send one:</p>
+<p>Sample request payloads are available in the code repository, under <a href="https://github.com/datagems-eosc/query-recommender/tree/main/qr_api/tests">qr_api/tests</a>. Some of them set <code>context.user_id</code>, which is ignored when the token has a subject: the recommendations are always for the token's own user. To send one:</p>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:5000/api/v1/recommend-next-queries"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-d<span class="w"> </span>@qr_api/tests/sample_query_1.json
 </code></pre></div>
-<p><code>$TOKEN</code> must be an access token retrieved from the DataGEMS AAI service, with <code>query-recommender</code> in its audience.</p>
+<p><code>$TOKEN</code> must be an access token retrieved from the DataGEMS AAI service, with <code>query-recommender</code> in its audience and a DataGEMS role (<code>dg_user</code>, <code>dg_admin</code> or <code>dg_system</code>). See <a href="../security/">Security</a>.</p>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<p>Automated tests are in the same folder, and run with <a href="https://docs.pytest.org/">pytest</a>:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w">                      </span><span class="c1"># pytest is a development dependency</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>qr_api/tests
+</code></pre></div>
 <h2 id="demo-application">Demo application<a class="headerlink" href="#demo-application" title="Permanent link">&para;</a></h2>
 <p>The code repository includes a chat-style <a href="https://streamlit.io/">Streamlit</a> demo, <code>app.py</code>. You type a natural language query, and the 3 recommended next queries are shown as buttons. Clicking one sends it as the next query.</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>streamlit<span class="w">        </span><span class="c1"># not included in the service dependencies</span>
-streamlit<span class="w"> </span>run<span class="w"> </span>app.py
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w">                      </span><span class="c1"># Streamlit is a development dependency, not included in the image</span>
+uv<span class="w"> </span>run<span class="w"> </span>streamlit<span class="w"> </span>run<span class="w"> </span>app.py
 </code></pre></div>
 <p>In the sidebar you can:</p>
 <ul>
 <li>choose the Api to use: local (<code>http://localhost:5000/api/v1</code>, overridable with the <code>QR_API_URL</code> environment variable), the remote development instance, or a custom URL</li>
 <li>paste the Keycloak access token, sent to both the Query Recommender and the User Profiler. It can also be provided through the <code>DATAGEMS_TOKEN</code> environment variable. The demo warns when the token is missing or expired</li>
-<li>pick a user from the User Profiler (local or remote development instance). The user's interest keywords are shown, and their id is sent as <code>context.user_id</code>. If the User Profiler is unreachable, a user id can be typed by hand</li>
+<li>pick a user from the User Profiler (local or remote development instance). The user's interest keywords are shown, and their id is sent as <code>context.user_id</code>. If the User Profiler is unreachable, a user id can be typed by hand. Note that the service personalises for the token's own user, so the chosen user only matters for a token without a subject</li>
 <li>set the request timeout, check the Api status and clear the chat</li>
 </ul>
 <h2 id="tutorials">Tutorials<a class="headerlink" href="#tutorials" title="Permanent link">&para;</a></h2>
@@ -1318,7 +1345,7 @@ streamlit<span class="w"> </span>run<span class="w"> </span>app.py
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

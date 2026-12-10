@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -73,7 +73,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#status-error-codes" class="md-skip">
+        <a href="#error-codes-query-recommender" class="md-skip">
           Skip to content
         </a>
       
@@ -469,24 +469,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Status & Error Codes
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -503,69 +485,6 @@
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#status-codes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Status Codes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#error-responses" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Error responses
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation-errors" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation errors
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#bad-gateway" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bad Gateway
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -1013,58 +932,6 @@
     
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#status-codes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Status Codes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#error-responses" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Error responses
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation-errors" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation errors
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#bad-gateway" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bad Gateway
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -1131,99 +998,104 @@
   
 
 
-<h1 id="status-error-codes">Status &amp; Error Codes<a class="headerlink" href="#status-error-codes" title="Permanent link">&para;</a></h1>
-<p>The HTTP Api exposed by the service exposes restful endpoints to offer its functionality. These endpoints are documented using the <a href="http://openapis.org/">OpenAPI specification</a> and available for integrators to consult in the respective <a href="../openapi/">API section</a>.</p>
-<p>In this section, we describe further the HTTP Status Codes that the service may return and the error information that accompanies them.</p>
-<h2 id="status-codes">Status Codes<a class="headerlink" href="#status-codes" title="Permanent link">&para;</a></h2>
-<p>The service makes use of the following subset of HTTP Status Codes:</p>
+<h1 id="error-codes-query-recommender">Error codes — Query Recommender<a class="headerlink" href="#error-codes-query-recommender" title="Permanent link">&para;</a></h1>
+<p>Every 4XX/5XX answer of the Query Recommender API has the common DataGEMS error body
+(dg-feature-tracking#9):</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"query-recommender"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"LLM_FAILED"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"visibility"</span><span class="p">:</span><span class="w"> </span><span class="s2">"system"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The LLM could not be reached or returned an invalid response"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<span class="w">  </span><span class="nt">"correlationId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3f1c…"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"causes"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The LLM could not be reached or returned an invalid response"</span>
+<span class="p">}</span>
+</code></pre></div>
 <ul>
-<li>200 OK - the request has succeeded</li>
-<li>401 Unauthorized - the request lacks valid authentication credentials: the token is missing, malformed, expired, has an invalid signature or was issued by another issuer</li>
-<li>403 Forbidden - the token is valid, but it was not issued for this service (its audience does not include the service client id)</li>
-<li>422 Unprocessable Content - the request body does not match the expected model, for example a missing <code>current_query</code></li>
-<li>502 Bad Gateway - the LLM endpoint could not be reached, returned an error, or replied with output that is not in the expected format</li>
-<li>503 Service Unavailable - the public keys needed to verify the token could not be fetched from the identity provider</li>
-<li>500 Internal Server Error - an unexpected condition prevented the service from fulfilling the request</li>
+<li><code>visibility</code>: <code>user</code> if the message can be shown to the end user, <code>system</code> otherwise.</li>
+<li><code>correlationId</code>: taken from the <code>X-Correlation-ID</code> request header (max 64 characters) or generated; also returned in the <code>X-Correlation-ID</code> response header.</li>
+<li><code>detail</code>: kept for older clients; it repeats <code>message</code> (for <code>VALIDATION_ERROR</code>, the FastAPI list <code>{loc, msg, type}</code>).</li>
 </ul>
-<p>Authentication is checked before the request body, so a request with both a bad token and a bad body gets a 401 or 403, not a 422.</p>
-<p>Failures of the User Profiler never produce an error: the service falls back to recommendations without user keywords, as described in the <a href="../architecture/">Architecture</a>.</p>
-<h2 id="error-responses">Error responses<a class="headerlink" href="#error-responses" title="Permanent link">&para;</a></h2>
-<p>Error responses follow the standard FastAPI format: a JSON object with a <code>detail</code> property. For all status codes except 422, <code>detail</code> is a human readable message:</p>
 <table>
 <thead>
 <tr>
-<th>Status</th>
-<th><code>detail</code></th>
-<th>Cause</th>
+<th>Code</th>
+<th>HTTP</th>
+<th>Visibility</th>
+<th>Meaning</th>
+<th>What the caller should do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><code>TOKEN_MISSING</code></td>
 <td>401</td>
-<td><code>Not authenticated</code></td>
-<td>No <code>Authorization: Bearer</code> header on <code>recommend-next-queries</code></td>
+<td>user</td>
+<td>No <code>Authorization: Bearer</code> header</td>
+<td>Send a Keycloak token</td>
 </tr>
 <tr>
+<td><code>TOKEN_INVALID</code></td>
 <td>401</td>
-<td><code>Missing bearer token</code></td>
-<td>No <code>Authorization: Bearer</code> header on <code>authtest</code></td>
+<td>user</td>
+<td>Bad signature, wrong issuer or expired token</td>
+<td>Get a new token</td>
 </tr>
 <tr>
-<td>401</td>
-<td><code>Invalid token</code></td>
-<td>Bad signature, wrong issuer, expired or malformed token</td>
-</tr>
-<tr>
+<td><code>TOKEN_AUDIENCE</code></td>
 <td>403</td>
-<td><code>Token missing required audience: query-recommender</code></td>
-<td>The token audience does not include the service client id</td>
+<td>user</td>
+<td><code>query-recommender</code> is not in the token's audience; <code>context</code> has the required and the token's audiences</td>
+<td>Request a token with this API's audience</td>
 </tr>
 <tr>
-<td>502</td>
-<td><code>The LLM could not be reached or returned an invalid response</code></td>
-<td>The LLM call failed or its reply could not be parsed</td>
-</tr>
-<tr>
+<td><code>JWKS_UNAVAILABLE</code></td>
 <td>503</td>
-<td><code>Could not fetch JWKS: ...</code></td>
-<td>The identity provider public keys are not reachable</td>
+<td>system</td>
+<td>Keycloak's public keys could not be fetched</td>
+<td>Retry later</td>
+</tr>
+<tr>
+<td><code>VALIDATION_ERROR</code></td>
+<td>422</td>
+<td>user</td>
+<td>The body does not match the schema; <code>context.errors</code> lists <code>{field, message}</code></td>
+<td>Fix the request</td>
+</tr>
+<tr>
+<td><code>LLM_FAILED</code></td>
+<td>502</td>
+<td>system</td>
+<td>The LLM could not be reached or replied with invalid output</td>
+<td>Retry later</td>
+</tr>
+<tr>
+<td><code>INTERNAL_ERROR</code></td>
+<td>500</td>
+<td>system</td>
+<td>Unexpected error (details only in the logs)</td>
+<td>Report it with the <code>correlationId</code></td>
+</tr>
+<tr>
+<td><code>HTTP_&lt;status&gt;</code></td>
+<td>any</td>
+<td>system</td>
+<td>Raised by the framework, e.g. <code>HTTP_404</code> for an unknown route, <code>HTTP_405</code> for a wrong method</td>
+<td>Check URL and method</td>
+</tr>
+<tr>
+<td><code>ROLE_MISSING</code></td>
+<td>403</td>
+<td>user</td>
+<td>The token has no DataGEMS realm role allowed for this API (<code>dg_user</code>, <code>dg_admin</code>, <code>dg_system</code>); <code>context.allowedRoles</code> lists them</td>
+<td>Ask an administrator to assign a DataGEMS role to the account</td>
 </tr>
 </tbody>
 </table>
-<p>For example:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Token missing required audience: query-recommender"</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>401 responses produced when the header is missing on <code>recommend-next-queries</code> also include a <code>WWW-Authenticate: Bearer</code> header.</p>
-<h2 id="validation-errors">Validation errors<a class="headerlink" href="#validation-errors" title="Permanent link">&para;</a></h2>
-<p>For 422 responses, <code>detail</code> is a list with one entry per problem found in the request. Each entry has a <code>loc</code> pointing at the problematic property, a <code>msg</code> describing the problem, a machine friendly <code>type</code> and the <code>input</code> that was received.</p>
-<p>For example, a request to <code>recommend-next-queries</code> with an empty body object:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"missing"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"body"</span><span class="p">,</span><span class="w"> </span><span class="s2">"current_query"</span><span class="p">],</span>
-<span class="w">            </span><span class="nt">"msg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Field required"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>Or a request to <code>authtest</code> with an extra property:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"extra_forbidden"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"body"</span><span class="p">,</span><span class="w"> </span><span class="s2">"limit"</span><span class="p">],</span>
-<span class="w">            </span><span class="nt">"msg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Extra inputs are not permitted"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
-<span class="p">}</span>
-</code></pre></div>
-<h2 id="bad-gateway">Bad Gateway<a class="headerlink" href="#bad-gateway" title="Permanent link">&para;</a></h2>
-<p>A 502 means the request was valid and authenticated, but the recommendation could not be produced by the LLM. Possible causes are the LLM endpoint being down or unreachable, the LLM token being invalid, the selected model being unavailable, or the model replying with something that is not a JSON object of the form <code>{"queries": [...]}</code>. The exact cause is logged by the service (see <a href="../logging/">Logging</a>) but is not returned to the caller. As LLM replies vary between calls, retrying the request may succeed.</p>
+<p>The User Profiler is not a source of errors: if it cannot be reached, rejects the token or
+does not know the user, the recommendations are generated without personalisation
+(the problem is only logged).</p>
 
 
 
@@ -1313,7 +1185,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

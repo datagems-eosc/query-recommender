@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1134,12 +1134,13 @@
 <h1 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Permanent link">&para;</a></h1>
 <p>The service is part of the DataGEMS platform offered through an existing deployment, following the DataGEMS release and deployment procedures over a managed infrastructure along with the maintenance activities that are scheduled within the platform. The purpose of this section is not to detail the maintenance activities put in place by the DataGEMS team.</p>
 <h2 id="healthchecks">Healthchecks<a class="headerlink" href="#healthchecks" title="Permanent link">&para;</a></h2>
-<p>The Api root, <code>GET /api/v1</code>, does not require authentication and answers <code>200 OK</code> as soon as the service is up. It can be used as a liveness check:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>https://datagems-dev.scayle.es/qr/api/v1
+<p><code>GET /health</code> does not require authentication and answers <code>200 OK</code> as soon as the service is up, with the running version and the git commit it was built from. It can be used as a liveness check, and to see which version is deployed:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>https://datagems-dev.scayle.es/qr/health
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"API V1 is running"</span><span class="p">,</span><span class="w"> </span><span class="nt">"endpoints"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v2.0.0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"commit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ac044925996fd2c8b76057d46c7fd44c61b9918b"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>This check does not cover the underpinning services. To also verify authentication end to end, call <code>POST /api/v1/authtest</code> with a valid token. To verify the LLM endpoint, a call to <code>recommend-next-queries</code> is needed.</p>
+<p>A locally started service reports <code>"version": "dev"</code> and <code>"commit": "unknown"</code>. The Api root, <code>GET /api/v1</code>, also answers without authentication, with <code>{ "message": "API V1 is running", "endpoints": { ... } }</code>.</p>
+<p>These checks do not cover the underpinning services. To also verify authentication end to end, call <code>POST /api/v1/authtest</code> with a valid token. To verify the LLM endpoint, a call to <code>recommend-next-queries</code> is needed.</p>
 <p>In Kubernetes, the readiness of the container is checked with a TCP probe on port 5000.</p>
 <h2 id="versions-updates">Versions &amp; Updates<a class="headerlink" href="#versions-updates" title="Permanent link">&para;</a></h2>
 <p>The service follows a semantic versioning scheme and structures versions as MAJOR.MINOR.PATCH:</p>
@@ -1148,16 +1149,24 @@
 <li>MINOR (X.Y.0): New features added in a backward-compatible way.</li>
 <li>PATCH (X.Y.Z): Bug fixes and security patches that do not affect compatibility.</li>
 </ul>
-<p>Each version is released by pushing a <code>vX.Y.Z</code> tag, which builds and publishes the matching Docker image, as described in <a href="../automations/">Automations</a>.</p>
+<p>Versions start from <code>v1.0.0</code>. The git tag, the Docker image tag and the GitHub milestone of a release all carry the same name, e.g. <code>v2.0.0</code>. A release is made as follows:</p>
+<ol>
+<li>the issues and pull requests of the next release are collected in a GitHub milestone named <code>vNext</code>, labelled <code>breaking-change</code>, <code>enhancement</code> or <code>bug</code></li>
+<li>the version is chosen from what the milestone contains, and the milestone is renamed to it. Its description holds the release summary, and states breaking changes and the versions of other DataGEMS components it requires</li>
+<li>a <code>vX.Y.Z</code> tag is pushed on <code>main</code>. This builds and publishes the matching Docker image, and publishes the GitHub Release with the release notes, as described in <a href="../automations/">Automations</a></li>
+</ol>
+<p>Tags are never moved or deleted: a faulty release is fixed by a new PATCH release. The release notes of every version are on the repository's <a href="https://github.com/datagems-eosc/query-recommender/releases">Releases</a> page.</p>
+<p>The development deployment is updated with each release. Production is updated as part of the DataGEMS platform releases.</p>
 <h2 id="backups">Backups<a class="headerlink" href="#backups" title="Permanent link">&para;</a></h2>
 <p>The service is stateless and keeps no data of its own, so there is nothing to back up. The user profiles it reads are owned and backed up by the User Profiler.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p>Troubleshooting is primarily done through the logs, described in the respective <a href="../logging/">logging</a> section. Common symptoms and their usual causes are:</p>
 <ul>
 <li><strong>401 on every call</strong>: the token is expired, or was issued by a different realm than <code>OIDC_ISSUER_URL</code></li>
-<li><strong>403 on every call</strong>: the token audience does not include <code>query-recommender</code>. The client must request a token for this audience</li>
-<li><strong>502 on every call</strong>: the LLM endpoint is unreachable, <code>LLM_TOKEN</code> is wrong, or TLS verification is failing (look for <code>CERTIFICATE_VERIFY_FAILED</code> in the logs)</li>
-<li><strong>Recommendations work but are never personalised</strong>: look for User Profiler errors in the logs. Usually <code>USER_PROFILER_API_URL</code> is wrong, or the token is not accepted by the User Profiler</li>
+<li><strong>403 <code>TOKEN_AUDIENCE</code> on every call</strong>: the token audience does not include <code>query-recommender</code>. The client must request a token for this audience</li>
+<li><strong>403 <code>ROLE_MISSING</code> on every call</strong>: the token carries none of the roles in <code>OIDC_ALLOWED_ROLES</code>. The user or client needs a DataGEMS realm role (<code>dg_user</code>, <code>dg_admin</code> or <code>dg_system</code>) in the DataGEMS AAI</li>
+<li><strong>502 <code>LLM_FAILED</code> on every call</strong>: the LLM endpoint is unreachable, <code>LLM_TOKEN</code> is wrong, or TLS verification is failing (look for <code>CERTIFICATE_VERIFY_FAILED</code> in the logs). If the LLM answers <code>401</code> in the logs although the token in Vault is correct, the running pod still holds an older token: restart the deployment</li>
+<li><strong>Recommendations work but are never personalised</strong>: look for User Profiler errors in the logs. Usually <code>USER_PROFILER_API_URL</code> is wrong, or the token is not accepted by the User Profiler (audience or roles)</li>
 </ul>
 
 
@@ -1248,7 +1257,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

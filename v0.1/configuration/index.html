@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -741,6 +741,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1125,6 +1136,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1302,7 +1324,17 @@
 <tr>
 <td><code>OIDC_CLIENT_ID</code></td>
 <td><code>query-recommender</code></td>
-<td>The client id that must appear in the token audience (<em>aud</em> claim)</td>
+<td>The client id of this service</td>
+</tr>
+<tr>
+<td><code>OIDC_ALLOWED_AUDIENCES</code></td>
+<td><code>{OIDC_CLIENT_ID}</code></td>
+<td>Comma separated list of audiences: a token is accepted if its <em>aud</em> claim contains any of them</td>
+</tr>
+<tr>
+<td><code>OIDC_ALLOWED_ROLES</code></td>
+<td><code>dg_user,dg_admin,dg_system</code></td>
+<td>Comma separated list of DataGEMS realm roles: a token is accepted only if its <em>realm_access.roles</em> claim contains any of them</td>
 </tr>
 <tr>
 <td><code>JWKS_CACHE_TTL_SECONDS</code></td>
@@ -1330,8 +1362,30 @@
 </tbody>
 </table>
 <p>The service listens on port <code>5000</code>, both in the Docker image and when started with <code>python -m qr_api.main</code>.</p>
+<h3 id="version">Version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APP_VERSION</code></td>
+<td><code>dev</code></td>
+<td>The released version, e.g. <code>v2.0.0</code>, reported by <code>GET /health</code> and in the OpenAPI document. Set at image build time from the git tag: there is no need to set it in a deployment</td>
+</tr>
+<tr>
+<td><code>APP_COMMIT</code></td>
+<td><code>unknown</code></td>
+<td>The git commit the image was built from, reported by <code>GET /health</code>. Set at image build time</td>
+</tr>
+</tbody>
+</table>
 <h2 id="model">Model<a class="headerlink" href="#model" title="Permanent link">&para;</a></h2>
-<p>The preferred model is <code>llama-3.3</code>. At each request the service checks it against the models listed by the LLM endpoint, and falls back to the first available model if it is not offered. The preferred model is currently set in code, not through configuration.</p>
+<p>The preferred model is <code>glm-5.3-flash</code>, chosen because it answers in about 2 seconds. At each request the service checks it against the models listed by the LLM endpoint, and falls back to the first available model if it is not offered. The preferred model is currently set in code, not through configuration.</p>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">LLM_API_URL</span><span class="o">=</span><span class="s2">"https://chat.scayle.es/api/chat/completions"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">LLM_TOKEN</span><span class="o">=</span><span class="s2">"your-llm-token"</span>
@@ -1438,7 +1492,7 @@ python<span class="w"> </span>-m<span class="w"> </span>qr_api.main
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

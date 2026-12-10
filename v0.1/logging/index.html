@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1104,12 +1104,12 @@
 </thead>
 <tbody>
 <tr>
-<td><code>JWT validation failed: ...</code></td>
+<td><code>TOKEN_INVALID: JWT validation failed: ...</code></td>
 <td>A token was rejected (401). The message gives the reason, e.g. an expired signature</td>
 </tr>
 <tr>
 <td><code>User Profiler rejected the token (401/403): ...</code></td>
-<td>The User Profiler did not accept the forwarded token, so the recommendation was made without keywords. Usually means the token audience does not include the User Profiler</td>
+<td>The User Profiler did not accept the forwarded token, so the recommendation was made without keywords. Usually means the token audience does not include the User Profiler, or the token has no DataGEMS role</td>
 </tr>
 <tr>
 <td><code>Error while calling User Profiler API: ...</code></td>
@@ -1137,7 +1137,8 @@
 </tr>
 </tbody>
 </table>
-<p>The service does not currently produce structured (JSON) logs, propagate a correlation identifier, or emit accounting entries.</p>
+<p>Errors with an internal cause, such as a failure to fetch the AAI public keys, are logged at WARNING level as <code>&lt;CODE&gt;: &lt;details&gt;</code>, and unexpected errors with their stack trace. The caller only receives the generic message.</p>
+<p>Every error response carries a correlation identifier (<code>correlationId</code>, also in the <code>X-Correlation-ID</code> header), taken from the caller's <code>X-Correlation-ID</code> header or generated. See <a href="../error-codes/">Status &amp; Error Codes</a>. The identifier is not written to the logs yet, and the service does not currently produce structured (JSON) logs or emit accounting entries.</p>
 
 
 
@@ -1227,7 +1228,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

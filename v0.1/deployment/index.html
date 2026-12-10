@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1143,14 +1143,15 @@
 <span class="w">  </span>ghcr.io/datagems-eosc/datagems-eosc/query-recommender:&lt;version&gt;
 </code></pre></div>
 <h2 id="kubernetes">Kubernetes<a class="headerlink" href="#kubernetes" title="Permanent link">&para;</a></h2>
-<p>In the DataGEMS development cluster the service runs in the <code>univr</code> namespace, as:</p>
+<p>In the DataGEMS development and production clusters the service runs in the <code>univr</code> namespace, as:</p>
 <ul>
 <li>a <strong>Deployment</strong> <code>query-recommender</code> with a single replica, a readiness probe on TCP port 5000 and resource limits of 500m CPU and 2Gi memory</li>
 <li>a <strong>ClusterIP Service</strong> <code>query-recommender-service</code> on port 5000</li>
-<li>an <strong>Ingress</strong> routing <code>https://datagems-dev.scayle.es/qr/...</code> to the service, stripping the <code>/qr</code> prefix (<code>ROOT_PATH</code> is set to <code>/qr</code> accordingly). Proxy read and send timeouts are raised to 300 seconds to leave room for slow LLM replies</li>
-<li>a <strong>VaultStaticSecret</strong> that syncs the <code>LLM_TOKEN</code> from Vault into the <code>query-recommender-secrets</code> Kubernetes secret</li>
+<li>an <strong>HTTPRoute</strong> on the DataGEMS gateway exposing the service at <code>/qr</code> (<code>https://datagems-dev.scayle.es/qr/...</code> in development, <code>https://app.datagems.eu/qr/...</code> in production), stripping the <code>/qr</code> prefix (<code>ROOT_PATH</code> is set to <code>/qr</code> accordingly). The request timeout is raised to 300 seconds to leave room for slow LLM replies</li>
+<li>a <strong>VaultStaticSecret</strong> that syncs the <code>LLM_TOKEN</code> from Vault into the <code>query-recommender-secrets</code> Kubernetes secret. The secret is read when the container starts, so after the token changes in Vault the deployment must be restarted</li>
 </ul>
-<p>The manifests are maintained in the deployment repository of the service.</p>
+<p>In production, <code>OIDC_ISSUER_URL</code> is set to the production realm of the DataGEMS AAI.</p>
+<p>The manifests are maintained in the development and production deployment repositories of the service. The development deployment is updated with each release, production as part of the DataGEMS platform releases.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>In order for the service to operate properly, the needed configuration values must be set to match the environment that it must operate in. The needed configuration is described in the relevant <a href="../configuration/">Configuration</a> section.</p>
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
@@ -1250,7 +1251,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

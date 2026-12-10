@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -73,7 +73,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#query-recommender-api-100" class="md-skip">
+        <a href="#query-recommender-api-v200" class="md-skip">
           Skip to content
         </a>
       
@@ -597,6 +597,34 @@
     <span class="md-ellipsis">
       
         GET /api/v1
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        health
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="health">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /health
       
     </span>
   </a>
@@ -1181,6 +1209,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        health
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="health">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /health
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#schemas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1338,7 +1394,7 @@ https://github.com/Neoteroi/essentials-openapi
 Most likely, it is not desirable to edit this file by hand!
 -->
 
-<h1 id="query-recommender-api-100">Query Recommender API <span class="api-version">1.0.0</span><a class="headerlink" href="#query-recommender-api-100" title="Permanent link">&para;</a></h1>
+<h1 id="query-recommender-api-v200">Query Recommender API <span class="api-version">v2.0.0</span><a class="headerlink" href="#query-recommender-api-v200" title="Permanent link">&para;</a></h1>
 <p>API for the Query Recommender</p>
 <hr />
 <h2 id="servers">Servers<a class="headerlink" href="#servers" title="Permanent link">&para;</a></h2>
@@ -1363,7 +1419,7 @@ Most likely, it is not desirable to edit this file by hand!
 <hr class="operation-separator" />
 
 <h3 id="post-apiv1recommend-next-queries"><span class="http-post">POST</span> /api/v1/recommend-next-queries<a class="headerlink" href="#post-apiv1recommend-next-queries" title="Permanent link">&para;</a></h3>
-<p>Recommend Next Queries</p>
+<p>Get next query suggestions based on the current query and the user's profile</p>
 <p><strong>Input parameters</strong></p>
 <table>
     <thead>
@@ -1378,20 +1434,20 @@ Most likely, it is not desirable to edit this file by hand!
     </thead>
     <tbody>
         <tr>
-            <td class="parameter-name"><code>HTTPBearer</code></td>
-            <td>header</td>
-            <td>string</td>
-            <td>N/A</td>
-            <td>No</td>
-            <td>JWT Bearer token</td>
-        </tr>
-        <tr>
             <td class="parameter-name"><code>OAuth2PasswordBearer</code></td>
             <td>header</td>
             <td>string</td>
             <td>N/A</td>
             <td>No</td>
             <td></td>
+        </tr>
+        <tr>
+            <td class="parameter-name"><code>HTTPBearer</code></td>
+            <td>header</td>
+            <td>string</td>
+            <td>N/A</td>
+            <td>No</td>
+            <td>JWT Bearer token</td>
         </tr>
     </tbody>
 </table>
@@ -1667,6 +1723,34 @@ Most likely, it is not desirable to edit this file by hand!
 </div>
 </div>
 </div>
+<h2 id="health"><span class="api-tag">health</span><a class="headerlink" href="#health" title="Permanent link">&para;</a></h2>
+<hr class="operation-separator" />
+
+<h3 id="get-health"><span class="http-get">GET</span> /health<a class="headerlink" href="#get-health" title="Permanent link">&para;</a></h3>
+<p>Health</p>
+<details class="note">
+<summary>Description</summary>
+<p>Liveness check with the running version. No token needed.</p>
+</details>
+<p class="responses-title"><strong>Responses</strong></p>
+
+<div class="tabbed-set tabbed-alternate" data-tabs="11:1"><input checked="checked" id="__tabbed_11_1" name="__tabbed_11" type="radio" /><div class="tabbed-labels"><label for="__tabbed_11_1">200 OK</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="tabbed-set tabbed-alternate" data-tabs="12:1"><input checked="checked" id="__tabbed_12_1" name="__tabbed_12" type="radio" /><div class="tabbed-labels"><label for="__tabbed_12_1">application/json</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<details class="hint">
+<summary>Schema of the response body</summary>
+<div class="highlight"><pre><span></span><code>
+</code></pre></div>
+</details>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <hr />
 <h2 id="schemas">Schemas<a class="headerlink" href="#schemas" title="Permanent link">&para;</a></h2>
 <h3 id="authtestrequest">AuthTestRequest<a class="headerlink" href="#authtestrequest" title="Permanent link">&para;</a></h3>
@@ -1792,16 +1876,16 @@ Most likely, it is not desirable to edit this file by hand!
     <tbody>
 
         <tr>
-            <td>OAuth2PasswordBearer</td>
-            <td>oauth2</td>
-            <td></td>
+            <td>HTTPBearer</td>
+            <td>http</td>
+            <td>bearer</td>
             <td></td>
         </tr>
 
         <tr>
-            <td>HTTPBearer</td>
-            <td>http</td>
-            <td>bearer</td>
+            <td>OAuth2PasswordBearer</td>
+            <td>oauth2</td>
+            <td></td>
             <td></td>
         </tr>
 
@@ -1896,7 +1980,7 @@ Most likely, it is not desirable to edit this file by hand!
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

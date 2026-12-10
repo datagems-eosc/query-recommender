@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/favicon.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1114,9 +1114,15 @@
 <h2 id="reproducible-builds">Reproducible builds<a class="headerlink" href="#reproducible-builds" title="Permanent link">&para;</a></h2>
 <p>The service dependencies are pinned in the <code>uv.lock</code> file of the code repository, and the Docker image is built from that lock file (<code>uv sync --frozen</code>). Every published image is tagged with the version tag of the commit it was built from. See <a href="../automations/">Automations</a>.</p>
 <h2 id="output-validation">Output validation<a class="headerlink" href="#output-validation" title="Permanent link">&para;</a></h2>
-<p>As the recommendations are produced by an LLM, the service does not trust its output. The LLM is asked to reply in a fixed JSON format, constrained with a JSON schema where the endpoint supports it. Every reply is then validated against that format, and the suggestions are cleaned (empty entries, duplicates and repeats of the current query are removed, and at most 3 are kept) before being returned. Replies that cannot be validated are reported to the caller as a 502 instead of being passed on. See <a href="../architecture/">Architecture</a>.</p>
+<p>As the recommendations are produced by an LLM, the service does not trust its output. The LLM is asked to reply in a fixed JSON format, constrained with a JSON schema where the endpoint supports it. Every reply is then validated against that format, and the suggestions are cleaned (empty entries, duplicates and repeats of the current query are removed, and at most 3 are kept) before being returned. Replies that cannot be validated are reported to the caller as a <code>502 LLM_FAILED</code> instead of being passed on. See <a href="../architecture/">Architecture</a>.</p>
 <h2 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h2>
-<p>Sample request payloads are kept in the code repository under <a href="https://github.com/datagems-eosc/query-recommender/tree/main/qr_api/tests">qr_api/tests</a>, covering a known user, a request without context and an unknown user. They can be sent to a local or deployed instance to smoke test it, as shown in <a href="../onboarding/">Onboarding</a>.</p>
+<p>Automated tests are in the code repository under <a href="https://github.com/datagems-eosc/query-recommender/tree/main/qr_api/tests">qr_api/tests</a>, and run with <a href="https://docs.pytest.org/">pytest</a>. They use simulated tokens, so they need neither the DataGEMS AAI nor the LLM or the User Profiler:</p>
+<ul>
+<li><code>test_authorization.py</code> checks the token checks described in <a href="../security/">Security</a>: accepted roles, a token without any DataGEMS role or without <code>realm_access</code>, and a token for another audience</li>
+<li><code>test_errors.py</code> checks that errors follow the common format described in <a href="../error-codes/">Status &amp; Error Codes</a></li>
+</ul>
+<p>The tests are run locally before a release. They are not run automatically on each push yet.</p>
+<p>Sample request payloads are kept in the same folder. They can be sent to a local or deployed instance to smoke test it, as shown in <a href="../onboarding/">Onboarding</a>.</p>
 <p>The Streamlit demo described in <a href="../onboarding/">Onboarding</a> can be used for manual, end to end testing against a local or deployed instance, including the User Profiler integration.</p>
 
 
@@ -1207,7 +1213,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.top"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
