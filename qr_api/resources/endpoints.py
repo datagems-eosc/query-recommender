@@ -1,5 +1,6 @@
 from typing import Any
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
+from qr_api.resources.errors import ApiError
 from qr_api.resources import security
 from qr_api.resources.data_models import QueryRequest, QueryResponse
 from qr_api.resources.LLM_tools import generate_next_queries
@@ -29,5 +30,5 @@ def recommend_next_queries(
     # 2. Suggestions from the current query + the profile as it is now
     next_queries = generate_next_queries(request.current_query, {**context, "user_id": user_id}, token=token)
     if next_queries is None:
-        raise HTTPException(status_code=502, detail="The LLM could not be reached or returned an invalid response")
+        raise ApiError(502, "LLM_FAILED", "The LLM could not be reached or returned an invalid response")
     return QueryResponse(next_queries=next_queries)
