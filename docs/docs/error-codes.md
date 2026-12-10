@@ -1,82 +1,37 @@
-# Status & Error Codes
+# Error codes — Query Recommender
 
-The HTTP Api exposed by the service exposes restful endpoints to offer its functionality. These endpoints are documented using the [OpenAPI specification](http://openapis.org/) and available for integrators to consult in the respective [API section](openapi.md).
-
-In this section, we describe further the HTTP Status Codes that the service may return and the error information that accompanies them.
-
-## Status Codes
-
-The service makes use of the following subset of HTTP Status Codes:
-
-* 200 OK - the request has succeeded
-* 401 Unauthorized - the request lacks valid authentication credentials: the token is missing, malformed, expired, has an invalid signature or was issued by another issuer
-* 403 Forbidden - the token is valid, but it was not issued for this service (its audience does not include the service client id)
-* 422 Unprocessable Content - the request body does not match the expected model, for example a missing `current_query`
-* 502 Bad Gateway - the LLM endpoint could not be reached, returned an error, or replied with output that is not in the expected format
-* 503 Service Unavailable - the public keys needed to verify the token could not be fetched from the identity provider
-* 500 Internal Server Error - an unexpected condition prevented the service from fulfilling the request
-
-Authentication is checked before the request body, so a request with both a bad token and a bad body gets a 401 or 403, not a 422.
-
-Failures of the User Profiler never produce an error: the service falls back to recommendations without user keywords, as described in the [Architecture](architecture.md).
-
-## Error responses
-
-Error responses follow the standard FastAPI format: a JSON object with a `detail` property. For all status codes except 422, `detail` is a human readable message:
-
-| Status | `detail` | Cause |
-|---|---|---|
-| 401 | `Not authenticated` | No `Authorization: Bearer` header on `recommend-next-queries` |
-| 401 | `Missing bearer token` | No `Authorization: Bearer` header on `authtest` |
-| 401 | `Invalid token` | Bad signature, wrong issuer, expired or malformed token |
-| 403 | `Token missing required audience: query-recommender` | The token audience does not include the service client id |
-| 502 | `The LLM could not be reached or returned an invalid response` | The LLM call failed or its reply could not be parsed |
-| 503 | `Could not fetch JWKS: ...` | The identity provider public keys are not reachable |
-
-For example:
+Every 4XX/5XX answer of the Query Recommender API has the common DataGEMS error body
+(dg-feature-tracking#9):
 
 ```json
 {
-    "detail": "Token missing required audience: query-recommender"
+  "source": "query-recommender",
+  "code": "LLM_FAILED",
+  "visibility": "system",
+  "message": "The LLM could not be reached or returned an invalid response",
+  "context": {},
+  "correlationId": "3f1c…",
+  "causes": [],
+  "detail": "The LLM could not be reached or returned an invalid response"
 }
 ```
 
-401 responses produced when the header is missing on `recommend-next-queries` also include a `WWW-Authenticate: Bearer` header.
+- `visibility`: `user` if the message can be shown to the end user, `system` otherwise.
+- `correlationId`: taken from the `X-Correlation-ID` request header (max 64 characters) or generated; also returned in the `X-Correlation-ID` response header.
+- `detail`: kept for older clients; it repeats `message` (for `VALIDATION_ERROR`, the FastAPI list `{loc, msg, type}`).
 
-## Validation errors
+| Code | HTTP | Visibility | Meaning | What the caller should do |
+|---|---|---|---|---|
+| `TOKEN_MISSING` | 401 | user | No `Authorization: Bearer` header | Send a Keycloak token |
+| `TOKEN_INVALID` | 401 | user | Bad signature, wrong issuer or expired token | Get a new token |
+| `TOKEN_AUDIENCE` | 403 | user | `query-recommender` is not in the token's audience; `context` has the required and the token's audiences | Request a token with this API's audience |
+| `JWKS_UNAVAILABLE` | 503 | system | Keycloak's public keys could not be fetched | Retry later |
+| `VALIDATION_ERROR` | 422 | user | The body does not match the schema; `context.errors` lists `{field, message}` | Fix the request |
+| `LLM_FAILED` | 502 | system | The LLM could not be reached or replied with invalid output | Retry later |
+| `INTERNAL_ERROR` | 500 | system | Unexpected error (details only in the logs) | Report it with the `correlationId` |
+| `HTTP_<status>` | any | system | Raised by the framework, e.g. `HTTP_404` for an unknown route, `HTTP_405` for a wrong method | Check URL and method |
+| `ROLE_MISSING` | 403 | user | The token has no DataGEMS realm role allowed for this API (`dg_user`, `dg_admin`, `dg_system`); `context.allowedRoles` lists them | Ask an administrator to assign a DataGEMS role to the account |
 
-For 422 responses, `detail` is a list with one entry per problem found in the request. Each entry has a `loc` pointing at the problematic property, a `msg` describing the problem, a machine friendly `type` and the `input` that was received.
-
-For example, a request to `recommend-next-queries` with an empty body object:
-
-```json
-{
-    "detail": [
-        {
-            "type": "missing",
-            "loc": ["body", "current_query"],
-            "msg": "Field required",
-            "input": {}
-        }
-    ]
-}
-```
-
-Or a request to `authtest` with an extra property:
-
-```json
-{
-    "detail": [
-        {
-            "type": "extra_forbidden",
-            "loc": ["body", "limit"],
-            "msg": "Extra inputs are not permitted",
-            "input": 10
-        }
-    ]
-}
-```
-
-## Bad Gateway
-
-A 502 means the request was valid and authenticated, but the recommendation could not be produced by the LLM. Possible causes are the LLM endpoint being down or unreachable, the LLM token being invalid, the selected model being unavailable, or the model replying with something that is not a JSON object of the form `{"queries": [...]}`. The exact cause is logged by the service (see [Logging](logging.md)) but is not returned to the caller. As LLM replies vary between calls, retrying the request may succeed.
+The User Profiler is not a source of errors: if it cannot be reached, rejects the token or
+does not know the user, the recommendations are generated without personalisation
+(the problem is only logged).

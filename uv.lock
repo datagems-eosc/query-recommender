@@ -1831,7 +1831,6 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
-    { name = "pytest" },
     { name = "python-jose", extra = ["cryptography"] },
     { name = "requests" },
     { name = "uvicorn" },
@@ -1839,6 +1838,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "pytest" },
     { name = "streamlit", version = "1.65.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "streamlit", version = "1.67.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
@@ -1847,14 +1847,16 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115.14" },
     { name = "httpx", specifier = ">=0.27.0" },
-    { name = "pytest", specifier = ">=9.2.0" },
     { name = "python-jose", extras = ["cryptography"], specifier = ">=3.3.0" },
     { name = "requests", specifier = ">=2.32.5" },
     { name = "uvicorn", specifier = ">=0.35.0" },
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "streamlit", specifier = ">=1.65.0" }]
+dev = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "streamlit", specifier = ">=1.65.0" },
+]
 
 [[package]]
 name = "referencing"
