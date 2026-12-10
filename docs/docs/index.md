@@ -12,8 +12,7 @@ Authorization: Bearer <token>
 Content-Type: application/json
 
 {
-  "current_query": "What is there to do in Verona tonight?",
-  "context": { "user_id": "user1" }
+  "current_query": "What is there to do in Verona tonight?"
 }
 ```
 

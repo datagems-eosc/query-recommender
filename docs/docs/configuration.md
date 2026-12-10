@@ -26,7 +26,9 @@ If the User Profiler is not reachable at this URL, recommendations are still pro
 |---|---|---|
 | `OIDC_ISSUER_URL` | `https://datagems-dev.scayle.es/oauth/realms/dev` | The expected token issuer (*iss* claim), i.e. the DataGEMS AAI realm |
 | `OIDC_JWKS_URL` | `{OIDC_ISSUER_URL}/protocol/openid-connect/certs` | Where the issuer public keys are fetched from |
-| `OIDC_CLIENT_ID` | `query-recommender` | The client id that must appear in the token audience (*aud* claim) |
+| `OIDC_CLIENT_ID` | `query-recommender` | The client id of this service |
+| `OIDC_ALLOWED_AUDIENCES` | `{OIDC_CLIENT_ID}` | Comma separated list of audiences: a token is accepted if its *aud* claim contains any of them |
+| `OIDC_ALLOWED_ROLES` | `dg_user,dg_admin,dg_system` | Comma separated list of DataGEMS realm roles: a token is accepted only if its *realm_access.roles* claim contains any of them |
 | `JWKS_CACHE_TTL_SECONDS` | `300` | How long the public keys are cached, in seconds |
 
 See [Security](security.md) for how these are used.
@@ -38,6 +40,13 @@ See [Security](security.md) for how these are used.
 | `ROOT_PATH` | *(empty)* | The path prefix under which a reverse proxy exposes the service, e.g. `/qr`. It is used so that the generated OpenAPI document and the Swagger UI work behind the proxy. The proxy is expected to strip the prefix before forwarding requests |
 
 The service listens on port `5000`, both in the Docker image and when started with `python -m qr_api.main`.
+
+### Version
+
+| Variable | Default | Description |
+|---|---|---|
+| `APP_VERSION` | `dev` | The released version, e.g. `v2.0.0`, reported by `GET /health` and in the OpenAPI document. Set at image build time from the git tag: there is no need to set it in a deployment |
+| `APP_COMMIT` | `unknown` | The git commit the image was built from, reported by `GET /health`. Set at image build time |
 
 ## Model
 

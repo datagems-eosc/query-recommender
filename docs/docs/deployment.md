@@ -18,14 +18,16 @@ docker run -p 5000:5000 \
 
 ## Kubernetes
 
-In the DataGEMS development cluster the service runs in the `univr` namespace, as:
+In the DataGEMS development and production clusters the service runs in the `univr` namespace, as:
 
 * a **Deployment** `query-recommender` with a single replica, a readiness probe on TCP port 5000 and resource limits of 500m CPU and 2Gi memory
 * a **ClusterIP Service** `query-recommender-service` on port 5000
-* an **Ingress** routing `https://datagems-dev.scayle.es/qr/...` to the service, stripping the `/qr` prefix (`ROOT_PATH` is set to `/qr` accordingly). Proxy read and send timeouts are raised to 300 seconds to leave room for slow LLM replies
-* a **VaultStaticSecret** that syncs the `LLM_TOKEN` from Vault into the `query-recommender-secrets` Kubernetes secret
+* an **HTTPRoute** on the DataGEMS gateway exposing the service at `/qr` (`https://datagems-dev.scayle.es/qr/...` in development, `https://app.datagems.eu/qr/...` in production), stripping the `/qr` prefix (`ROOT_PATH` is set to `/qr` accordingly). The request timeout is raised to 300 seconds to leave room for slow LLM replies
+* a **VaultStaticSecret** that syncs the `LLM_TOKEN` from Vault into the `query-recommender-secrets` Kubernetes secret. The secret is read when the container starts, so after the token changes in Vault the deployment must be restarted
 
-The manifests are maintained in the deployment repository of the service.
+In production, `OIDC_ISSUER_URL` is set to the production realm of the DataGEMS AAI.
+
+The manifests are maintained in the development and production deployment repositories of the service. The development deployment is updated with each release, production as part of the DataGEMS platform releases.
 
 ## Configuration
 

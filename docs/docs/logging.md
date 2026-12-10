@@ -16,8 +16,8 @@ The service logs the conditions that are handled without failing the request, or
 
 | Message | Meaning |
 |---|---|
-| `JWT validation failed: ...` | A token was rejected (401). The message gives the reason, e.g. an expired signature |
-| `User Profiler rejected the token (401/403): ...` | The User Profiler did not accept the forwarded token, so the recommendation was made without keywords. Usually means the token audience does not include the User Profiler |
+| `TOKEN_INVALID: JWT validation failed: ...` | A token was rejected (401). The message gives the reason, e.g. an expired signature |
+| `User Profiler rejected the token (401/403): ...` | The User Profiler did not accept the forwarded token, so the recommendation was made without keywords. Usually means the token audience does not include the User Profiler, or the token has no DataGEMS role |
 | `Error while calling User Profiler API: ...` | The User Profiler could not be reached, so the recommendation was made without keywords |
 | `Could not reach models endpoint: ...` | The list of available LLM models could not be fetched, so the preferred model name was used as is |
 | `Error while calling API: ...` | The LLM call failed (502 to the caller) |
@@ -25,4 +25,6 @@ The service logs the conditions that are handled without failing the request, or
 | `LLM reply does not match the expected schema: ...` | The LLM replied with JSON of the wrong shape (502 to the caller) |
 | `WARNING: TLS certificate verification for the LLM API is disabled ...` | Printed at startup when `LLM_SSL_VERIFY=false` |
 
-The service does not currently produce structured (JSON) logs, propagate a correlation identifier, or emit accounting entries.
+Errors with an internal cause, such as a failure to fetch the AAI public keys, are logged at WARNING level as `<CODE>: <details>`, and unexpected errors with their stack trace. The caller only receives the generic message.
+
+Every error response carries a correlation identifier (`correlationId`, also in the `X-Correlation-ID` header), taken from the caller's `X-Correlation-ID` header or generated. See [Status & Error Codes](error-codes.md). The identifier is not written to the logs yet, and the service does not currently produce structured (JSON) logs or emit accounting entries.
