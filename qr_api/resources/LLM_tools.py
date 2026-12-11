@@ -63,7 +63,8 @@ def _ssl_verify_setting() -> bool | str:
 
 SSL_VERIFY = _ssl_verify_setting()
 
-def generate_next_queries(current_query: str, context: dict, model_choice: str = "glm-5.3-flash", token: str | None = None) -> list[str]:
+def generate_next_queries(current_query: str, context: dict, model_choice: str = "glm-5.3-flash", 
+                          token: str | None = None, correlation_id: str | None = None) -> list[str]:
     """
     Inputs:
     current_query   <- a string that contains the current NL query submitted by the user
@@ -75,8 +76,10 @@ def generate_next_queries(current_query: str, context: dict, model_choice: str =
     Outputs:
     next_queries    <- a list of next queries (strings) based on the current query and context,
                        or None if the LLM could not be reached or replied with invalid output
+                       
+    correlation_id  <- id of the request, forwarded to the User Profiler for tracing                    
     """
-    all_keywords = get_user_keywords(context, token)
+    all_keywords = get_user_keywords(context, token, correlation_id)
     keywords = all_keywords[:MAX_KEYWORDS]
     logger.info("Keywords used in the prompt: %d of %d %s", len(keywords), len(all_keywords), keywords)
     keywords_str = ', '.join(keywords) if keywords else 'none'
