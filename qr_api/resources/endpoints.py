@@ -24,9 +24,9 @@ def recommend_next_queries(
     # The sub is the ID the DMM logs the queries under, and the one UP accepts for creating new users
     user_id = token_payload.get("sub") or context.get("user_id")
     
-    correlation_id = _cid(http_request)    
-    logger.info("[%s] Recommendation request: user=%s query=%r",
-                correlation_id, user_id, request.current_query[:80])
+    # the request's correlation id (x-tracking-correlation); the log format adds it to every line
+    correlation_id = _cid(http_request)
+    logger.info("Recommendation request: user=%s query=%r", user_id, request.current_query[:80])
 
 
     # 1. Start the keyword refresh on UP (used from the next query on)

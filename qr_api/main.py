@@ -1,8 +1,10 @@
 import os, logging
+from qr_api.resources import correlation
 
 #----------------------------------------------------------------
-# configure logging to track requests and errors
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+# configure logging to track requests and errors; [%(cid)s] is the request's correlation id
+correlation.install_log_records()
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(cid)s] %(name)s: %(message)s")
 logging.getLogger("qr_api").setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
 #----------------------------------------------------------------
 
@@ -34,6 +36,8 @@ app = FastAPI(
 
 # for the comon error format
 register_error_handlers(app)
+# correlation id of each request (x-tracking-correlation), in logs, errors and calls to the User Profiler
+app.add_middleware(correlation.CorrelationMiddleware)
 
 app.include_router(router, prefix="/api/v1")
 app.include_router(security_router, prefix="/api/v1")

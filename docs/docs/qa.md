@@ -16,6 +16,7 @@ Automated tests are in the code repository under [qr_api/tests](https://github.c
 
 * `test_authorization.py` checks the token checks described in [Security](security.md): accepted roles, a token without any DataGEMS role or without `realm_access`, and a token for another audience
 * `test_errors.py` checks that errors follow the common format described in [Status & Error Codes](error-codes.md)
+* `test_correlation.py` checks the [correlation id](error-codes.md#correlation-id): which header is used, and that the id is in the errors, in the logs and in the calls to the User Profiler
 
 The tests are run locally before a release. They are not run automatically on each push yet.
 

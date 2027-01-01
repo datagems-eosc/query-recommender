@@ -17,7 +17,7 @@ Every 4XX/5XX answer of the Query Recommender API has the common DataGEMS error 
 ```
 
 - `visibility`: `user` if the message can be shown to the end user, `system` otherwise.
-- `correlationId`: taken from the `X-Correlation-ID` request header (max 64 characters) or generated; also returned in the `X-Correlation-ID` response header.
+- `correlationId`: the id of the request, see [Correlation id](#correlation-id). The full details of an error are in the logs under this id.
 - `detail`: kept for older clients; it repeats `message` (for `VALIDATION_ERROR`, the FastAPI list `{loc, msg, type}`).
 
 | Code | HTTP | Visibility | Meaning | What the caller should do |
@@ -35,3 +35,22 @@ Every 4XX/5XX answer of the Query Recommender API has the common DataGEMS error 
 The User Profiler is not a source of errors: if it cannot be reached, rejects the token or
 does not know the user, the recommendations are generated without personalisation
 (the problem is only logged).
+
+## Correlation id
+
+Every request has a correlation id, which ties together its error, its log lines and the calls
+the service makes for it. The service takes it from the request headers:
+
+1. `x-tracking-correlation`, the header of the DataGEMS platform, sent by the DataGEMS gateway
+2. otherwise `X-Correlation-ID`, still accepted from older clients
+3. otherwise, or if the header is empty, a new id (a UUID)
+
+If both headers are present, `x-tracking-correlation` is used. The id is cut to 64 characters.
+
+The id is returned in `correlationId` of an error, and in the `x-tracking-correlation` and
+`X-Correlation-ID` headers of every response. It is written in every log line of the request
+(see [Logging](logging.md)), and sent in `x-tracking-correlation` to the User Profiler, with the
+query notification and the profile request. The User Profiler passes it on to the DMM.
+
+To investigate an error, search the logs of the Query Recommender, and of the User Profiler,
+for the `correlationId` of the response.
